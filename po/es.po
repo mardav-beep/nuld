@@ -331,6 +331,10 @@ msgid "STARTING DISC"
 msgstr "INICIANDO DISCO"
 
 #: src/launch.c
+msgid "STARTING WITH OPL"
+msgstr "INICIANDO CON OPL"
+
+#: src/launch.c
 msgid "WITH ACHIEVEMENTS"
 msgstr "CON LOGROS"
 
@@ -341,6 +345,10 @@ msgstr "SIN LOGROS: AÚN NO HABÍA RESPUESTA"
 #: src/launch.c
 msgid "Could not create the virtual memory card"
 msgstr "No se pudo crear la memory card virtual"
+
+#: src/launch.c
+msgid "Could not start OPL"
+msgstr "No se pudo iniciar OPL"
 
 #: src/launch.c
 msgid "ISO name too long for Neutrino: shorten it"
@@ -521,6 +529,22 @@ msgstr "Servidor de juegos"
 #: src/settings.c
 msgid "udpfs: IP of the game server running nuld_catalog (lists the games; covers and achievements keep working).\nEmpty = any udpfs server on the network (Server2PS2...), with the fixed IP of [red], no online covers/achievements"
 msgstr "udpfs: IP del servidor de juegos con nuld_catalog (da la lista; portadas y logros siguen). Vacío = cualquier\nservidor udpfs de la red (Server2PS2...), con la IP fija de [red], sin portadas ni logros por red"
+
+#: src/settings.c
+msgid "Game engine"
+msgstr "Motor de juegos"
+
+#: src/settings.c
+msgid "what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\nHold circle with X for the other one. The ISO must be directly in DVD/ or CD/ of the USB;\notherwise, or if OPL is not on the USB, Neutrino starts it"
+msgstr "con qué inicia X los juegos de PS2: opl = tu OPL (su propia configuración y modos), neutrino = Neutrino.\nMantén círculo con X para el otro. La ISO debe estar directo en DVD/ o CD/ del USB;\nsi no, o si OPL no está en el USB, la inicia Neutrino"
+
+#: src/settings.c
+msgid "OPL file"
+msgstr "Archivo de OPL"
+
+#: src/settings.c
+msgid "path of OPL's ELF on the USB (e.g. mass0:/OPL/OPNPS2LD.ELF); empty = look for OPNPS2LD.ELF\nin the root of the USB, in OPL/ and in APPS/"
+msgstr "ruta del ELF de OPL en el USB (p. ej. mass0:/OPL/OPNPS2LD.ELF); vacío = buscar OPNPS2LD.ELF\nen la raíz del USB, en OPL/ y en APPS/"
 
 #: src/settings.c
 msgid "PS2 logo"

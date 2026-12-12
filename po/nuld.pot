@@ -330,6 +330,10 @@ msgid "STARTING DISC"
 msgstr ""
 
 #: src/launch.c
+msgid "STARTING WITH OPL"
+msgstr ""
+
+#: src/launch.c
 msgid "WITH ACHIEVEMENTS"
 msgstr ""
 
@@ -339,6 +343,10 @@ msgstr ""
 
 #: src/launch.c
 msgid "Could not create the virtual memory card"
+msgstr ""
+
+#: src/launch.c
+msgid "Could not start OPL"
 msgstr ""
 
 #: src/launch.c
@@ -519,6 +527,22 @@ msgstr ""
 
 #: src/settings.c
 msgid "udpfs: IP of the game server running nuld_catalog (lists the games; covers and achievements keep working).\nEmpty = any udpfs server on the network (Server2PS2...), with the fixed IP of [red], no online covers/achievements"
+msgstr ""
+
+#: src/settings.c
+msgid "Game engine"
+msgstr ""
+
+#: src/settings.c
+msgid "what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\nHold circle with X for the other one. The ISO must be directly in DVD/ or CD/ of the USB;\notherwise, or if OPL is not on the USB, Neutrino starts it"
+msgstr ""
+
+#: src/settings.c
+msgid "OPL file"
+msgstr ""
+
+#: src/settings.c
+msgid "path of OPL's ELF on the USB (e.g. mass0:/OPL/OPNPS2LD.ELF); empty = look for OPNPS2LD.ELF\nin the root of the USB, in OPL/ and in APPS/"
 msgstr ""
 
 #: src/settings.c

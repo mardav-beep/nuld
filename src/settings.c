@@ -21,6 +21,13 @@ const setting settings[] = {
 	{"juegos", "servidor", "", NULL, SET_NETWORK, {NULL}, N_("Game server"),
 	 N_("udpfs: IP of the game server running nuld_catalog (lists the games; covers and achievements keep working).\n"
 	   "Empty = any udpfs server on the network (Server2PS2...), with the fixed IP of [red], no online covers/achievements")},
+	{"juegos", "motor", "opl", "opl|neutrino", SET_UPDATES, {NULL}, N_("Game engine"),
+	 N_("what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\n"
+	   "Hold circle with X for the other one. The ISO must be directly in DVD/ or CD/ of the USB;\n"
+	   "otherwise, or if OPL is not on the USB, Neutrino starts it")},
+	{"juegos", "opl", "", NULL, SET_UPDATES, {NULL}, N_("OPL file"),
+	 N_("path of OPL's ELF on the USB (e.g. mass0:/OPL/OPNPS2LD.ELF); empty = look for OPNPS2LD.ELF\n"
+	   "in the root of the USB, in OPL/ and in APPS/")},
 	{"juegos", "logo", "no", "si|no", SET_DISPLAY, {NULL}, N_("PS2 logo"),
 	 N_("si = the PlayStation 2 logo before each game, as with a disc (a few seconds more). A game from another\n"
 	   "region than the console (PAL on NTSC or the reverse) may not start this way: keep it at no")},

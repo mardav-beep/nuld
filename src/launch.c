@@ -12,9 +12,49 @@
 #define POPSTARTER "mass0:/POPS/POPSTARTER.ELF" // PS1 games only with NULD on the USB (POPStarter reads mass:)
 
 
-const char *launch_problem(int i) // why X cannot start entry i, or NULL (shown as a toast)
+// OPL as the engine of the PS2 games (v1.5): X starts the game through OPL's autolaunch arguments (the ones PSBBN uses:
+// <iso file> <game ID> <DVD|CD> bdm), with the user's own OPL and its own settings (conf_opl.cfg, CFG/, per-game modes);
+// holding ○ with X starts the other engine. Only for ISOs directly in DVD/ or CD/ of the USB; the rest go to Neutrino.
+static const char *opl_elf(void) // the OPL ELF on the USB: [juegos] opl, else the usual places. NULL if none
 {
-	if (cv[i].kind == K_PS2 && !neutrino) return _("Neutrino missing: copy it to the neutrino/ folder");
+	static char path[96];
+	const char *cfgp = set_get(&cfg, "juegos", "opl");
+	static const char *const usual[] = {"mass0:/OPNPS2LD.ELF", "mass0:/OPL/OPNPS2LD.ELF", "mass0:/APPS/OPNPS2LD.ELF",
+	                                    "mass0:/APPS/OPL/OPNPS2LD.ELF", "mass0:/OPL.ELF", "mass0:/APPS/OPL.ELF"};
+	if (*cfgp) {
+		snprintf(path, sizeof(path), "%s", cfgp);
+		return exists(path) ? path : NULL;
+	}
+	for (int k = 0; k < (int)(sizeof(usual) / sizeof(usual[0])); k++)
+		if (exists(usual[k])) return snprintf(path, sizeof(path), "%s", usual[k]), path;
+	return NULL;
+}
+
+static int opl_game(int i, char *name, int n, char *id, int m) // OPL's arguments for game i; 0 if OPL cannot take it
+{
+	const char *p = cv[i].path, *s;
+	if (cv[i].kind != K_PS2 || on_catalog(i) || src[(int)cv[i].src].type != SRC_USB || strlen(cv[i].serial) < 10) return 0;
+	if (!strncasecmp(p, "DVD/", 4)) p += 4;
+	else if (!strncasecmp(p, "CD/", 3)) p += 3;
+	else return 0;
+	if (!*p || strchr(p, '/') || (int)strlen(p) >= n) return 0; // a subfolder: OPL's autolaunch does not look there
+	if ((s = strrchr(p, '.')) == NULL || (strcasecmp(s, ".iso") && strcasecmp(s, ".zso"))) return 0;
+	snprintf(name, n, "%s", p);
+	snprintf(id, m, "%.4s_%.3s.%.2s", cv[i].serial, cv[i].serial + 5, cv[i].serial + 8); // SLUS_209.46
+	return 1;
+}
+
+static int use_opl(int i, int other) // does X (other: with ○ held) start game i with OPL?
+{
+	char name[160], id[16];
+	int want = !strcasecmp(set_get(&cfg, "juegos", "motor"), "opl");
+	if (other) want = !want;
+	return want && cv[i].kind == K_PS2 && opl_elf() && opl_game(i, name, sizeof(name), id, sizeof(id));
+}
+
+const char *launch_problem(int i, int other) // why X cannot start entry i, or NULL (shown as a toast)
+{
+	if (cv[i].kind == K_PS2 && !neutrino && !use_opl(i, other)) return _("Neutrino missing: copy it to the neutrino/ folder");
 	if (cv[i].kind == K_PS1 && (!exists(POPSTARTER) || !exists("mass0:/POPS/POPS_IOX.PAK")))
 		return _("POPSTARTER.ELF and POPS_IOX.PAK missing in mass0:/POPS/");
 	if (cv[i].kind == K_DISC && (cv[i].disc == D_NONE || cv[i].disc == D_READING)) return _("No disc ready");
@@ -94,11 +134,13 @@ static const char *app_fetch(int i, char *file, int n)
 	                st == 200 ? file : net_err(st)), why;
 }
 
-void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or the BIOS for discs
+void launch(int i, int other) // per kind (phase 11): OPL or Neutrino, POPStarter, an app ELF, or the BIOS for discs
 {
 	launch_err = NULL;
 	const char *how[4] = {_("STARTING WITH NEUTRINO"), _("STARTING WITH POPSTARTER"), _("STARTING APPLICATION"),
 	                             _("STARTING DISC")};
+	int opl = cv[i].kind == K_PS2 && use_opl(i, other);
+	if (opl) how[K_PS2] = _("STARTING WITH OPL");
 	for (int t = 0; t < (theme_id == TH_NULD ? 40 : 64); t++) { // let the confirm sound play while the screen fades to the entry's name
 		gfx_begin();
 		T->launch(t / 60.f); // the theme's own way out
@@ -107,14 +149,14 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		text_c(&gfx_font_title, 340, cv[i].title, TEXT);
 		gfx_tracking(3);
 		text_c(&gfx_font_mono, 400, how[(int)cv[i].kind], LABEL);
-		if (ra_game_ok(i) && neutrino_ra && ra_state[i] <= RA_SET) // phase 16: X does not wait for the achievements
+		if (!opl && ra_game_ok(i) && neutrino_ra && ra_state[i] <= RA_SET) // phase 16: X does not wait for the achievements
 			text_c(&gfx_font_mono, 430, ra_state[i] == RA_SET ? _("WITH ACHIEVEMENTS") : _("NO ACHIEVEMENTS: NO ANSWER YET"),
 			       ra_state[i] == RA_SET ? ACID : LABEL);
 		gfx_tracking(0);
 		gfx_end();
 		gfx_flip();
 	}
-	if (cv[i].kind == K_PS2 && uses_vmc(i) && !vmc_ready(i)) { launch_err = _("Could not create the virtual memory card"); return; }
+	if (cv[i].kind == K_PS2 && !opl && uses_vmc(i) && !vmc_ready(i)) { launch_err = _("Could not create the virtual memory card"); return; }
 	// no ISO read nor socket call of the achievements worker left half-way under the IOP reset (phase 16: the game
 	// hung when launched while its hash was being computed); the render thread sleeps so the worker can stop
 	web_stop(); // the web config's server: its sockets closed before the network goes down (v1.5-1)
@@ -123,11 +165,26 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	// phase 16b: the watch list and the agent's config, while the network is still up (the worker takes no new work)
 	static char ra_arg[72];
 	int ra = 0;
-	if (!ra_busy && neutrino_ra && ra_game_ok(i) && ra_state[i] == RA_SET && ra_on)
+	if (!opl && !ra_busy && neutrino_ra && ra_game_ok(i) && ra_state[i] == RA_SET && ra_on)
 		ra_abort = 0, ra = ra_prepare(i, ra_arg, sizeof(ra_arg)), ra_abort = 1;
 	static char file[200], arg0[200];
 	if (cv[i].kind == K_APP && on_catalog(i) && (launch_err = app_fetch(i, file, sizeof(file)))) return;
 	if (!ra_busy && dl_state != 1 && dl_state != 2) net_down(); // ponytail: a cover download in flight keeps it up
+	if (opl) { // OPL: argv = ELF, its argv[0] ("" = the ELF), then <iso file> <game ID> <DVD|CD> bdm; it resets the IOP itself
+		static char name[160], id[16];
+		char *argv[6];
+		opl_game(i, name, sizeof(name), id, sizeof(id));
+		argv[0] = (char *)opl_elf(), argv[1] = "", argv[2] = name, argv[3] = id, argv[4] = cv[i].cd ? "CD" : "DVD", argv[5] = "bdm";
+		printf("launch: %s %s %s %s %s\n", argv[0], name, id, argv[4], argv[5]);
+		FILE *fo = fopen(LOG_TXT, "a");
+		if (fo) fprintf(fo, "nuld launch: %s %s %s %s %s\n", argv[0], name, id, argv[4], argv[5]), fclose(fo);
+		if (disc_tid >= 0) TerminateThread(disc_tid);
+		gfx_shutdown();
+		run_loader(6, argv);
+		printf("launch failed\n");
+		launch_err = _("Could not start OPL");
+		return;
+	}
 	// no libcdvd call of the disc thread left half-way under the next program (Neutrino's branch: after its checks)
 	if (cv[i].kind != K_PS2 && disc_tid >= 0) TerminateThread(disc_tid);
 	if (cv[i].kind == K_DISC) { // the BIOS: PS2LOGO checks and runs the BOOT2 path; PS1DRV takes file name + version

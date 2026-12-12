@@ -331,6 +331,10 @@ msgid "STARTING DISC"
 msgstr "INICIANDO DISCO"
 
 #: src/launch.c
+msgid "STARTING WITH OPL"
+msgstr "INICIANDO COM OPL"
+
+#: src/launch.c
 msgid "WITH ACHIEVEMENTS"
 msgstr "COM CONQUISTAS"
 
@@ -341,6 +345,10 @@ msgstr "SEM CONQUISTAS: AINDA SEM RESPOSTA"
 #: src/launch.c
 msgid "Could not create the virtual memory card"
 msgstr "Não foi possível criar o memory card virtual"
+
+#: src/launch.c
+msgid "Could not start OPL"
+msgstr "Não foi possível iniciar o OPL"
 
 #: src/launch.c
 msgid "ISO name too long for Neutrino: shorten it"
@@ -521,6 +529,22 @@ msgstr "Servidor de jogos"
 #: src/settings.c
 msgid "udpfs: IP of the game server running nuld_catalog (lists the games; covers and achievements keep working).\nEmpty = any udpfs server on the network (Server2PS2...), with the fixed IP of [red], no online covers/achievements"
 msgstr "udpfs: IP do servidor de jogos com nuld_catalog (dá a lista; capas e conquistas continuam). Vazio = qualquer\nservidor udpfs da rede (Server2PS2...), com o IP fixo de [red], sem capas nem conquistas pela rede"
+
+#: src/settings.c
+msgid "Game engine"
+msgstr "Motor dos jogos"
+
+#: src/settings.c
+msgid "what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\nHold circle with X for the other one. The ISO must be directly in DVD/ or CD/ of the USB;\notherwise, or if OPL is not on the USB, Neutrino starts it"
+msgstr "com o que o X inicia os jogos de PS2: opl = seu OPL (configuração e modos próprios), neutrino = Neutrino.\nSegure círculo com X para o outro. A ISO deve estar direto em DVD/ ou CD/ do USB;\nse não, ou se o OPL não estiver no USB, o Neutrino inicia"
+
+#: src/settings.c
+msgid "OPL file"
+msgstr "Arquivo do OPL"
+
+#: src/settings.c
+msgid "path of OPL's ELF on the USB (e.g. mass0:/OPL/OPNPS2LD.ELF); empty = look for OPNPS2LD.ELF\nin the root of the USB, in OPL/ and in APPS/"
+msgstr "caminho do ELF do OPL no USB (ex.: mass0:/OPL/OPNPS2LD.ELF); vazio = procurar OPNPS2LD.ELF\nna raiz do USB, em OPL/ e em APPS/"
 
 #: src/settings.c
 msgid "PS2 logo"

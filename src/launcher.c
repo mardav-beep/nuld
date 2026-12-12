@@ -328,9 +328,10 @@ int main(int argc, char *argv[])
 			if (pressed & PAD_START && usb) wiz_open(), play(S_PANEL, 70); // setup wizard (#15)
 			if (pressed & PAD_TRIANGLE && ncv && cv[sel].kind != K_DISC) opt = 0, opt_mc = game_mc(sel), play(S_PANEL, 70);
 			if (pressed & PAD_CROSS && ncv) {
-				const char *why = launch_problem(sel);
+				int other = !!(b & PAD_CIRCLE); // ○ held with X: the other engine, OPL or Neutrino (v1.5)
+				const char *why = launch_problem(sel, other);
 				play(why ? S_EDGE : S_CONFIRM, 85);
-				if (!why) launch(sel); // does not return when the program loads
+				if (!why) launch(sel, other); // does not return when the program loads
 				toast = 150, toast_msg = why ? why : launch_err ? launch_err : _("Could not start");
 			}
 		}
