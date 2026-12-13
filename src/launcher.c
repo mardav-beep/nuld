@@ -327,8 +327,12 @@ int main(int argc, char *argv[])
 			if (pressed & PAD_SELECT) overlay ^= 1, play(S_PANEL, 70);
 			if (pressed & PAD_START && usb) wiz_open(), play(S_PANEL, 70); // setup wizard (#15)
 			if (pressed & PAD_TRIANGLE && ncv && cv[sel].kind != K_DISC) opt = 0, opt_mc = game_mc(sel), play(S_PANEL, 70);
-			if (pressed & PAD_CROSS && ncv) {
-				int other = !!(b & PAD_CIRCLE); // ○ held with X: the other engine, OPL or Neutrino (v1.5)
+			// X starts the game with the engine of the settings (OPL or Neutrino); ○ with the other one (v1.5). ○ keeps opening
+			// the achievements of a game that has them; R3 (the right stick pressed) always does it. ○ held with X also works
+			int go = pressed & PAD_CROSS ? 1
+			       : cv[sel].kind == K_PS2 && (pressed & PAD_R3 || (pressed & PAD_CIRCLE && !(ra_game_ok(sel) && ra_state[sel] == RA_SET))) ? 2 : 0;
+			if (go && ncv) {
+				int other = go == 2 || !!(b & PAD_CIRCLE);
 				const char *why = launch_problem(sel, other);
 				play(why ? S_EDGE : S_CONFIRM, 85);
 				if (!why) launch(sel, other); // does not return when the program loads

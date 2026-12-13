@@ -169,6 +169,10 @@ msgstr ""
 msgid "Video compatibility"
 msgstr ""
 
+#: src/home.c src/settings.c
+msgid "Game engine"
+msgstr ""
+
 #: src/home.c
 msgid "Could not read the list: the client's page on nuld must be open to the network"
 msgstr ""
@@ -530,11 +534,7 @@ msgid "udpfs: IP of the game server running nuld_catalog (lists the games; cover
 msgstr ""
 
 #: src/settings.c
-msgid "Game engine"
-msgstr ""
-
-#: src/settings.c
-msgid "what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\nHold circle with X for the other one. The ISO must be directly in DVD/ or CD/ of the USB;\notherwise, or if OPL is not on the USB, Neutrino starts it"
+msgid "what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\nCircle starts the game with the other one. The ISO must be directly in DVD/ or CD/ of the USB;\notherwise, or if OPL is not on the USB, Neutrino starts it"
 msgstr ""
 
 #: src/settings.c
@@ -675,6 +675,14 @@ msgstr ""
 
 #: src/settings.c
 msgid "Power off from a game"
+msgstr ""
+
+#: src/settings.c
+msgid "Exit after Restart"
+msgstr ""
+
+#: src/settings.c
+msgid "where the console goes after Restart in the in-game menu (Neutrino games): rom0:OSDSYS reboots it;\nan ELF on the memory card (e.g. mc0:/BOOT/BOOT.ELF) starts that program directly"
 msgstr ""
 
 #: src/settings.c

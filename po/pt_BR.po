@@ -170,6 +170,10 @@ msgstr "Vídeo"
 msgid "Video compatibility"
 msgstr "Compatibilidade de vídeo"
 
+#: src/home.c src/settings.c
+msgid "Game engine"
+msgstr "Motor dos jogos"
+
 #: src/home.c
 msgid "Could not read the list: the client's page on nuld must be open to the network"
 msgstr "Não foi possível ler a lista: a página do cliente no nuld deve estar aberta para a rede"
@@ -531,12 +535,8 @@ msgid "udpfs: IP of the game server running nuld_catalog (lists the games; cover
 msgstr "udpfs: IP do servidor de jogos com nuld_catalog (dá a lista; capas e conquistas continuam). Vazio = qualquer\nservidor udpfs da rede (Server2PS2...), com o IP fixo de [red], sem capas nem conquistas pela rede"
 
 #: src/settings.c
-msgid "Game engine"
-msgstr "Motor dos jogos"
-
-#: src/settings.c
-msgid "what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\nHold circle with X for the other one. The ISO must be directly in DVD/ or CD/ of the USB;\notherwise, or if OPL is not on the USB, Neutrino starts it"
-msgstr "com o que o X inicia os jogos de PS2: opl = seu OPL (configuração e modos próprios), neutrino = Neutrino.\nSegure círculo com X para o outro. A ISO deve estar direto em DVD/ ou CD/ do USB;\nse não, ou se o OPL não estiver no USB, o Neutrino inicia"
+msgid "what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\nCircle starts the game with the other one. The ISO must be directly in DVD/ or CD/ of the USB;\notherwise, or if OPL is not on the USB, Neutrino starts it"
+msgstr "com o que o X inicia os jogos de PS2: opl = seu OPL (configuração e modos próprios), neutrino = Neutrino.\ncírculo inicia o jogo com o outro. A ISO deve estar direto em DVD/ ou CD/ do USB;\nse não, ou se o OPL não estiver no USB, o Neutrino inicia"
 
 #: src/settings.c
 msgid "OPL file"
@@ -677,6 +677,14 @@ msgstr "Reiniciar do jogo"
 #: src/settings.c
 msgid "Power off from a game"
 msgstr "Desligar do jogo"
+
+#: src/settings.c
+msgid "Exit after Restart"
+msgstr "Saída após Reiniciar"
+
+#: src/settings.c
+msgid "where the console goes after Restart in the in-game menu (Neutrino games): rom0:OSDSYS reboots it;\nan ELF on the memory card (e.g. mc0:/BOOT/BOOT.ELF) starts that program directly"
+msgstr "para onde o console vai após Reiniciar no menu do jogo (jogos com Neutrino): rom0:OSDSYS o reinicia;\num ELF do memory card (ex.: mc0:/BOOT/BOOT.ELF) inicia esse programa diretamente"
 
 #: src/settings.c
 msgid "configuration, read at boot"

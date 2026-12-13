@@ -6,7 +6,7 @@
 enum { MC_DEFAULT, MC_GAME, MC_SHARED, MC_REAL, MC_N };
 #define vid_label(i) _(vid_labels[i])
 #define gc_names(i) _(gc_name_l[i])
-enum { OPT_FAV, OPT_VIDEO, OPT_COMPAT, OPT_MC, OPT_GC, OPT_ROWS = OPT_GC + 5 }; // a PS1 game or an app: OPT_FAV only
+enum { OPT_FAV, OPT_VIDEO, OPT_COMPAT, OPT_MC, OPT_ENGINE, OPT_GC, OPT_ROWS = OPT_GC + 5 }; // a PS1 game or an app: OPT_FAV only
 // config.ini's template: config_text() in settings.h
 extern ini cfg, games;
 extern volatile int cfg_volume;
@@ -34,5 +34,6 @@ void opt_change(int i, int row, int dir);
 void opt_value(int i, int row, char *out, int n);
 int game_vid(int i);  // the game's own choice, 0 = the default: video 0-3, mc 0-3 (vid_labels, MC_*)
 int game_mcv(int i);
+int game_eng(int i); // the game's own engine (juegos.ini "motor"): 0 = the config.ini one, 1 = OPL, 2 = Neutrino
 int game_set(int i, const char *k, const char *v); // the web config: fav 0|1, video / mc / compat 0-3, gc "0237"; 1 if set
 int games_save(void); // juegos.ini to the USB; 0 if it failed (or no USB)

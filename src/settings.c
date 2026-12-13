@@ -23,7 +23,7 @@ const setting settings[] = {
 	   "Empty = any udpfs server on the network (Server2PS2...), with the fixed IP of [red], no online covers/achievements")},
 	{"juegos", "motor", "opl", "opl|neutrino", SET_UPDATES, {NULL}, N_("Game engine"),
 	 N_("what X starts the PS2 games with: opl = your OPL (its own settings and modes), neutrino = Neutrino.\n"
-	   "Hold circle with X for the other one. The ISO must be directly in DVD/ or CD/ of the USB;\n"
+	   "Circle starts the game with the other one. The ISO must be directly in DVD/ or CD/ of the USB;\n"
 	   "otherwise, or if OPL is not on the USB, Neutrino starts it")},
 	{"juegos", "opl", "", NULL, SET_UPDATES, {NULL}, N_("OPL file"),
 	 N_("path of OPL's ELF on the USB (e.g. mass0:/OPL/OPNPS2LD.ELF); empty = look for OPNPS2LD.ELF\n"
@@ -83,6 +83,9 @@ const setting settings[] = {
 	 NULL},
 	{"igr", "apagar", "L1+L2+R1+R2+L3+R3", NULL, SET_GAMES, {NULL}, N_("Power off from a game"),
 	 NULL},
+	{"igr", "salida", "rom0:OSDSYS", NULL, SET_UPDATES, {NULL}, N_("Exit after Restart"),
+	 N_("where the console goes after Restart in the in-game menu (Neutrino games): rom0:OSDSYS reboots it;\n"
+	   "an ELF on the memory card (e.g. mc0:/BOOT/BOOT.ELF) starts that program directly")},
 };
 const int settings_n = sizeof(settings) / sizeof(settings[0]);
 

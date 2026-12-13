@@ -178,7 +178,7 @@ static void fit(const gfx_font *f, const char *s, int max_w, char *out, int n) /
 static void options_panel(int i, int row) // △ menu: the game's Neutrino options
 {
 	char a[96];
-	int rows = opt_rows(i), x = 300, y = 130, w = 680, h = rows > 1 ? 70 + 4 * 46 + 34 + 5 * 46 + 16 : 70 + 46 + 16;
+	int rows = opt_rows(i), x = 300, y = rows > 1 ? 106 : 130, w = 680, h = rows > 1 ? 70 + 5 * 46 + 34 + 5 * 46 + 16 : 70 + 46 + 16;
 	fit(&gfx_font_ui, cv[i].title, w - 220, a, sizeof(a));
 	panel(x, y, w, h, UI_GEAR_18, a);
 	gfx_text(&gfx_font_mono, x + w - 24 - gfx_text_width(&gfx_font_mono, cv[i].serial), y + 24, cv[i].serial, TEXT2);
@@ -192,7 +192,7 @@ static void options_panel(int i, int row) // △ menu: the game's Neutrino optio
 		}
 		if (r == row) sel_row(x + 12, ry, w - 24, 40);
 		const char *label = r == OPT_FAV ? _("Favorite") : r == OPT_VIDEO ? _("Video") : r == OPT_COMPAT ? _("Video compatibility") :
-		                    r == OPT_MC ? "Memory card" : gc_names(r - OPT_GC);
+		                    r == OPT_MC ? "Memory card" : r == OPT_ENGINE ? _("Game engine") : gc_names(r - OPT_GC);
 		gfx_text(&gfx_font_ui, x + 28, ry + 8, label, r == row ? TEXT : TEXT2);
 		opt_value(i, r, a, sizeof(a));
 		value_tag(x + w - 24, ry, a, r == row, r < OPT_GC || game_gc(i, r - OPT_GC), r < OPT_GC);

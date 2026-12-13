@@ -47,7 +47,8 @@ static int opl_game(int i, char *name, int n, char *id, int m) // OPL's argument
 static int use_opl(int i, int other) // does X (other: with ○ held) start game i with OPL?
 {
 	char name[160], id[16];
-	int want = !strcasecmp(set_get(&cfg, "juegos", "motor"), "opl");
+	int e = game_eng(i); // the game's own engine (△ menu), else config.ini's
+	int want = e ? e == 1 : !strcasecmp(set_get(&cfg, "juegos", "motor"), "opl");
 	if (other) want = !want;
 	return want && cv[i].kind == K_PS2 && opl_elf() && opl_game(i, name, sizeof(name), id, sizeof(id));
 }
@@ -141,7 +142,7 @@ void launch(int i, int other) // per kind (phase 11): OPL or Neutrino, POPStarte
 	                             _("STARTING DISC")};
 	int opl = cv[i].kind == K_PS2 && use_opl(i, other);
 	if (opl) how[K_PS2] = _("STARTING WITH OPL");
-	for (int t = 0; t < (theme_id == TH_NULD ? 40 : 64); t++) { // let the confirm sound play while the screen fades to the entry's name
+	for (int t = 0; t < (opl ? 22 : theme_id == TH_NULD ? 40 : 64); t++) { // let the confirm sound play while the screen fades to the entry's name
 		gfx_begin();
 		T->launch(t / 60.f); // the theme's own way out
 		gfx_alpha((int)(0x80 * span(t, 0, 20)));
@@ -250,7 +251,12 @@ void launch(int i, int other) // per kind (phase 11): OPL or Neutrino, POPStarte
 	if (neutrino_menu && igr_menu) // in-game menu (phase 13)
 		snprintf(igr[2], sizeof(igr[2]), "-igrmenu=0x%04x", igr_menu), argv[argc++] = igr[2];
 	if (neutrino_igr && (igr_exit || (neutrino_menu && igr_menu)))
-		argv[argc++] = "-igrexit=rom0:OSDSYS"; // the reboot: FMCB comes up from the card and autoboots NULD
+	{ // the reboot (rom0:OSDSYS: FMCB comes up from the card and autoboots NULD), or an ELF of the memory card ([igr] salida)
+		static char igrx[80];
+		const char *to = set_get(&cfg, "igr", "salida");
+		snprintf(igrx, sizeof(igrx), "-igrexit=%.60s", *to ? to : "rom0:OSDSYS");
+		argv[argc++] = igrx;
+	}
 	if (neutrino_igr && igr_off) snprintf(igr[1], sizeof(igr[1]), "-igroff=0x%04x", igr_off), argv[argc++] = igr[1];
 	if (neutrino_lang && neutrino_menu && igr_menu && lang) argv[argc++] = lang == LANG_EN ? "-igrlang=en" : "-igrlang=pt"; // phase 18
 	if (ra) argv[argc++] = "-cfg=ra", argv[argc++] = ra_arg; // phase 16b: the achievements agent and its watch list

@@ -86,6 +86,7 @@ const char gc_modes[] = "02357";
 const char *const gc_name_l[5] = {N_("Fast reads (0)"), N_("Synchronous reads (2)"), N_("No syscall hooks (3)"),
                                   N_("Emulate DVD-DL (5)"), N_("Fix buffer overrun (7)")};
 static const char *mc_key[MC_N] = {NULL, "juego", "compartida", "fisica"};
+static const char *eng_key[3] = {NULL, "opl", "neutrino"}; // v1.5: the engine of the PS2 games, per game
 const char *const mc_labels[MC_N] = {N_("Default"), N_("Per-game virtual"), N_("Shared virtual"), N_("Physical (slot 1)")};
 
 static int vid_index(const char *s)
@@ -108,6 +109,11 @@ static int mc_index(const char *s)
 	return 0;
 }
 int game_mcv(int i) { return mc_index(ini_get(&games, cv[i].serial, "mc", "")); }
+int game_eng(int i)
+{
+	const char *e = ini_get(&games, cv[i].serial, "motor", "");
+	return !strcasecmp(e, "opl") ? 1 : !strcasecmp(e, "neutrino") ? 2 : 0;
+}
 int game_mc(int i) // effective memory card mode (phase 14); HD Loader games only have the real one
 {
 	if (cv[i].kind == K_PS2 && src[(int)cv[i].src].type == SRC_HDL) return MC_REAL;
@@ -130,6 +136,7 @@ void opt_change(int i, int row, int dir)
 	else if (row == OPT_MC) {
 		if (src[(int)cv[i].src].type != SRC_HDL) ini_set(&games, s, "mc", mc_key[(game_mcv(i) + dir + MC_N) % MC_N]);
 	}
+	else if (row == OPT_ENGINE) ini_set(&games, s, "motor", eng_key[(game_eng(i) + dir + 3) % 3]); // NULL = the config.ini one
 	else if (row == OPT_COMPAT) {
 		int c = (game_compat(i) + dir + 4) % 4;
 		snprintf(v, sizeof(v), "%d", c);
@@ -185,6 +192,11 @@ void opt_value(int i, int row, char *out, int n)
 		if (src[(int)cv[i].src].type == SRC_HDL) snprintf(out, n, _("Physical (HD Loader)"));
 		else if (m) snprintf(out, n, "%s", mc_label(m));
 		else snprintf(out, n, _("Default (%s)"), mc_label(game_mc(i)));
+	} else if (row == OPT_ENGINE) {
+		int e = game_eng(i);
+		const char *name[3] = {NULL, "OPL", "Neutrino"};
+		if (e) snprintf(out, n, "%s", name[e]);
+		else snprintf(out, n, _("Default (%s)"), !strcasecmp(set_get(&cfg, "juegos", "motor"), "opl") ? "OPL" : "Neutrino");
 	} else if (row == OPT_COMPAT) {
 		if (game_compat(i)) snprintf(out, n, "%d", game_compat(i));
 		else snprintf(out, n, "%s", _("No"));
