@@ -12,6 +12,7 @@ enum {
 	TF_MONO = 16,   // covers out of focus in the theme's one colour
 	TF_MARK = 32,   // the launch screen shows NULD's mark (the others put a light of their own there)
 	TF_PIANO = 64,  // its splash goes with the piano sound (S_TORRES); without it, v1.2's
+	TF_CASE = 128,  // v1.5: the covers of PS2 and PS1 games inside a picture of their case, in perspective (theme.ini: caja = si)
 };
 typedef struct {
 	const char *key, *name;  // config.ini's [ui] tema; the name in the setup panel
@@ -26,8 +27,9 @@ typedef struct {
 	float (*splash)(float u); // its splash at u seconds; returns the alpha for the status line (NULL: splash.c's)
 	void (*launch)(float u);  // behind the title when something starts
 	void (*over)(void);       // over everything, last (scanlines)
+	unsigned char case_dvd, case_cd; // TF_CASE: the case's height as a percent of the cover's box, DVD and CD (0: caja.c's)
 } theme_def;
-#define TH_MAX (TH_N + 8) // the built-in ones and up to eight folders of <home>/themes (docs/themes.md)
+#define TH_MAX (TH_N + 16) // the built-in ones and up to sixteen folders of <home>/themes (docs/themes.md)
 extern theme_def themes[TH_MAX];
 extern int themes_n;
 // <dir>/<folder>/theme.ini: a built-in theme (base) under another name, with its own palette and, with fondo.jpg or

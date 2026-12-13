@@ -1,3 +1,4 @@
+#include "caja.h"
 #include "home.h"
 #include "views.h"
 #include "config.h"
@@ -125,8 +126,10 @@ static void draw_cover(int i)
 	if (i && cover_sema >= 0 && !im[k] && !((cover_done[i] | cover_req[i]) & 1 << k))
 		cover_req[i] |= 1 << k, SignalSema(cover_sema); // coalesced: max_count 1
 	for (int j = 2; !im[k] && j >= 0; j--) k = j; // not read (yet): the biggest one there is
+	int cs = 0; // v1.5, TF_CASE: 1 the DVD case round a PS2 cover, 2 the CD case round a PS1 one (caja.c)
 	if (!im[k]) generic_cover(i, x, y, w, h, (int)(0x80 * b->a));
 	else {
+		if ((T->flags & TF_CASE) && caja_ok()) cs = is_ps1(i) && sq ? 2 : is_ps2(i) && !sq ? 1 : 0;
 		if (b->f > 0.9f) themes_cover(im[k], iw[k], ih[k]); // the cover in focus, for the themes that take from it
 		if (T->flags & TF_MONO) { // out of focus in the theme's colour: its pixels times that colour
 			unsigned c = ACID;
@@ -134,10 +137,11 @@ static void draw_cover(int i)
 			gfx_tint((unsigned)((c >> 16 & 255) + (255 - (c >> 16 & 255)) * f) << 16 | (unsigned)((c >> 8 & 255) + (255 - (c >> 8 & 255)) * f) << 8 |
 			         (unsigned)((c & 255) + (255 - (c & 255)) * f));
 		}
-		gfx_image(im[k], iw[k], ih[k], x, y, w, h);
+		if (cs) caja_draw(cs == 2, im[k], iw[k], ih[k], x, y, w, h, cs == 2 ? T->case_cd : T->case_dvd);
+		else gfx_image(im[k], iw[k], ih[k], x, y, w, h);
 		gfx_tint(0xFFFFFF);
 	}
-	frame1(x, y, w, h, theme_id != TH_NULD ? EDGE : b->f > 0.5f ? 0x3A4150 : 0x232833);
+	if (!cs) frame1(x, y, w, h, theme_id != TH_NULD ? EDGE : b->f > 0.5f ? 0x3A4150 : 0x232833);
 	if (b->f > 0.01f) T->sel(x, y, w, h, b->f * b->a, 1), gfx_alpha(0x80); // and in front of it
 }
 

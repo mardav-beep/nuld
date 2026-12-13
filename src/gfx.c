@@ -612,6 +612,51 @@ void gfx_image(const void *pix, int w, int h, int x, int y, int dw, int dh)
 	}
 }
 
+// v1.5 (themes with `caja = si`): a textured quad with four free corners (1/16 px: TL, BL, TR, BR, as tquad16), bilinear
+static void tquad_free(unsigned long long tex0, const int *x, const int *y, int u, int v, int u2, int v2, unsigned rgb)
+{
+	if (!tex0 || !room(16)) return;
+	filter(1);
+	if (tex0 != cur_tex0) { PACK_GIFTAG(q, tex0, GS_REG_TEX0); q++; cur_tex0 = tex0; }
+	rgb = half(rgb);
+	prim(GS_PRIM_TRIANGLE_STRIP, 1, 1, 1, 0);
+	rgba(rgb); uv16(u, v); xyz16(x[0], y[0]);
+	rgba(rgb); uv16(u, v2); xyz16(x[1], y[1]);
+	rgba(rgb); uv16(u2, v); xyz16(x[2], y[2]);
+	rgba(rgb); uv16(u2, v2); xyz16(x[3], y[3]);
+}
+
+// A CT16 image (as gfx_image: w <= 256, bands of 128 lines) drawn into the quadrilateral cx[], cy[] = TL, TR, BL, BR (screen
+// px): the perspective of a case seen from the side. The window is cut in vertical strips, each a true quad, so the top
+// and bottom edges slope and the sides stay straight (the GS maps each strip linearly: 16 are enough at cover size)
+void gfx_image_quad(const void *pix, int w, int h, const float *cx, const float *cy)
+{
+	if (slot < 0 || w > SLOT_W) return;
+	enum { STRIPS = 16 };
+	unsigned long long tex0 = GS_SET_TEX0(slot >> 6, SLOT_W / 64, GS_PSM_16, log2up(SLOT_W), log2up(SLOT_H), 0, 0, 0,
+	                                      0, 0, 0, 0);
+	for (int r0 = 0; r0 < h; r0 += SLOT_H) {
+		int bh = h - r0 < SLOT_H ? h - r0 : SLOT_H;
+		float f[2] = {(float)r0 / h, (float)(r0 + bh) / h};
+		flush();
+		qword_t *e = draw_texture_transfer(pk->data, (u8 *)pix + r0 * w * 2, w, bh, GS_PSM_16, slot, SLOT_W);
+		e = draw_texture_flush(e);
+		dma_channel_send_chain(DMA_CHANNEL_GIF, pk->data, e - pk->data, 0, 0);
+		dma_wait_fast();
+		for (int i = 0; i < STRIPS; i++) {
+			float t[2] = {(float)i / STRIPS, (float)(i + 1) / STRIPS};
+			int X[4], Y[4];
+			for (int c = 0; c < 4; c++) { // 0 = TL, 1 = BL, 2 = TR, 3 = BR of this strip and band
+				float tt = t[c >> 1], ff = f[c & 1];
+				float tx = cx[0] + (cx[1] - cx[0]) * tt, bx = cx[2] + (cx[3] - cx[2]) * tt;
+				float ty = cy[0] + (cy[1] - cy[0]) * tt, by = cy[2] + (cy[3] - cy[2]) * tt;
+				X[c] = (int)((tx + (bx - tx) * ff) * 16 + 0.5f), Y[c] = (int)((ty + (by - ty) * ff) * 16 + 0.5f);
+			}
+			tquad_free(tex0, X, Y, (int)(t[0] * w * 16 + 0.5f), 0, (int)(t[1] * w * 16 + 0.5f), bh << 4, tint);
+		}
+	}
+}
+
 // IPU pictures (phase 15): the slot's 8 pages hold a 256x64 CT32 band; each band is sent as a DMA chain of
 // 16x16 IMAGE transfers that REF the macroblocks where libmpeg left them (as ps2sdk samples/mpeg/mpeg.c), so the
 // EE never touches a pixel, then drawn like gfx_image. The IPU wrote them by DMA: nothing to flush.

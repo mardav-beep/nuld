@@ -19,7 +19,7 @@ mass:/nuld/themes/
 - Copy the folder to `nuld/themes/` on the device NULD starts from (the USB stick, or the MMCE card).
 - Start NULD, press **START**, go to **Theme** and move left / right: your theme comes after the built-in ones, and
   is shown at once behind the panel. **Save** keeps it.
-- Up to **8** theme folders are read. A folder with the name of a built-in theme (`torres`, `nuld`, ...) is skipped.
+- Up to **16** theme folders are read. A folder with the name of a built-in theme (`torres`, `nuld`, ...) is skipped.
 - The folder's name: 31 characters at most, plain letters and digits are the safe choice.
 
 ## theme.ini
@@ -43,6 +43,18 @@ inverso = 0E0714
 ```
 
 Lines starting with `;` or `#` are comments. The keys are in Spanish, as in `config.ini`.
+
+### caja (v1.5)
+
+```ini
+caja = si             ; the covers of PS2 and PS1 games inside a picture of their case, in perspective
+caja_dvd = 105        ; optional: the DVD case's height, as a percent of the cover's box (50..250)
+caja_cd = 150         ; optional: the same for the CD case of PS1 games
+```
+
+With `caja = si` the cover of a PS2 game is drawn through the window of a DVD case, and the cover of a PS1 game
+through a jewel case, seen from the side (the pictures are `assets/cases/dvd.png` and `cd.png`; `tools/case.py` bakes
+them into the build). Everything else comes from the `base`. Apps and discs keep their plain cover.
 
 ### base
 

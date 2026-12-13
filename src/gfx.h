@@ -49,6 +49,9 @@ void gfx_sprite(const gfx_tex *t, int x, int y, int w, int h, int u, int v, int 
 // pixel-exact when dw x dh == w x h, bilinear otherwise. pix must be 16-byte aligned and written back from the
 // D-cache (SyncDCache once after loading); it is read by DMA during this call.
 void gfx_image(const void *pix, int w, int h, int x, int y, int dw, int dh);
+// The same image drawn into a quadrilateral (cx[], cy[]: top-left, top-right, bottom-left, bottom-right, screen px):
+// the perspective of a case seen from the side, in vertical strips (v1.5, themes with `caja = si`, caja.c)
+void gfx_image_quad(const void *pix, int w, int h, const float *cx, const float *cy);
 // Pre-dithered backgrounds (docs/image-quality.md): Floyd-Steinberg straight to RGB555, col() gives 0..255 floats
 typedef void (*gfx_color_fn)(int x, int y, float *rgb, void *u);
 void gfx_fs_dither(unsigned short *dst, int w, int h, gfx_color_fn col, void *u); // CT16 pixels, bit 15 set

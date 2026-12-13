@@ -3,6 +3,7 @@
 // backdrops are a 64-px strip repeated (vertical gradients) or a left half mirrored (radial ones); libm's sinf is
 // software on the EE, so what moves uses fsin, a parabola; and the lights are added (gfx_add), never sorted.
 // ponytail: only Torres and NULD were timed on a console; the others are sized by the same rules and PCSX2.
+#include "caja.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -901,6 +902,11 @@ void themes_load(const char *dir)
 		const char *ac = ini_get(&t, "colores", "acento", ""); // "portada": the selected cover's colour
 		if (!strcasecmp(ac, "portada")) th->flags |= TF_ACCENT;
 		else if (*ac) th->flags &= ~TF_ACCENT;
+		if (!strcasecmp(ini_get(&t, "", "caja", "no"), "si")) { // the covers inside their cases (caja.c)
+			th->flags |= TF_CASE;
+			int dvd = atoi(ini_get(&t, "", "caja_dvd", "0")), cd = atoi(ini_get(&t, "", "caja_cd", "0"));
+			th->case_dvd = dvd >= 50 && dvd <= 250 ? dvd : 0, th->case_cd = cd >= 50 && cd <= 250 ? cd : 0;
+		}
 		u_img[u][0] = 0;
 		for (int k = 0; k < 2 && !u_img[u][0]; k++) {
 			snprintf(path, sizeof(path), "%s/%s/fondo.%s", dir, e->d_name, k ? "png" : "jpg");
@@ -918,6 +924,7 @@ void themes_load(const char *dir)
 void themes_enter(int id)
 {
 	cur = id;
+	if (themes[id].flags & TF_CASE) caja_load(); // the cases' pictures into VRAM, once (between frames)
 	if (themes[id].init) themes[id].init(); // the base's: its splash and its launch screen may draw what it makes
 	if (id >= TH_N && u_img[id - TH_N][0]) image_load(id);
 }
