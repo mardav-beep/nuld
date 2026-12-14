@@ -21,7 +21,13 @@ def convert(png):
     w, h = im.size
     assert w <= PW
     px = im.load()
-    keep = [[px[x, y][3] >= THRESHOLD for x in range(w)] for y in range(h)]
+    def is_case(r, g, b, a):
+        # the PNGs carry a soft dark shadow round the case (semi-transparent black): with one bit of alpha it would be a hard
+        # black outline, so it is dropped; the case's own anti-aliased edge (blue, or grey) stays
+        lum = (r * 299 + g * 587 + b * 114) // 1000
+        return a >= 200 or (a >= THRESHOLD and (lum >= 40 or b - r >= 60))
+
+    keep = [[is_case(*px[x, y]) for x in range(w)] for y in range(h)]
     rgb = [[px[x, y][:3] for x in range(w)] for y in range(h)]
     # transparent pixels take the colour of the nearest case pixel: the filter must not blend black into the edge
     for _ in range(3):
