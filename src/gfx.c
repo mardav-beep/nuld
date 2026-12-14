@@ -657,6 +657,28 @@ void gfx_image_quad(const void *pix, int w, int h, const float *cx, const float 
 	}
 }
 
+// A CT16 picture whose bit 15 is the alpha (1 opaque, 0 transparent: TEXA 0 / 0x80, then the vertex alpha as usual), rows
+// pw px apart (pw <= 256), of which vw are shown: a case with the window of the cover cut out (caja.c). As gfx_image:
+// bands of 128 lines through the cover slot, pix 16-byte aligned and written back from the D-cache
+void gfx_image_a(const void *pix, int pw, int vw, int h, int x, int y, int dw, int dh)
+{
+	if (slot < 0 || pw > SLOT_W) return;
+	unsigned long long tex0 = GS_SET_TEX0(slot >> 6, SLOT_W / 64, GS_PSM_16, log2up(SLOT_W), log2up(SLOT_H), 1, 0, 0,
+	                                      0, 0, 0, 0); // TCC=1: the texture's alpha
+	for (int r0 = 0; r0 < h; r0 += SLOT_H) {
+		int bh = h - r0 < SLOT_H ? h - r0 : SLOT_H;
+		flush();
+		qword_t *e = draw_texture_transfer(pk->data, (u8 *)pix + r0 * pw * 2, pw, bh, GS_PSM_16, slot, SLOT_W);
+		e = draw_texture_flush(e);
+		dma_channel_send_chain(DMA_CHANNEL_GIF, pk->data, e - pk->data, 0, 0);
+		dma_wait_fast();
+		if (!room(18)) return;
+		PACK_GIFTAG(q, 0x80ULL << 32, 0x3B); q++; // TEXA: TA0 = 0, AEM = 0, TA1 = 0x80
+		tquad16(tex0, x << 4, (y << 4) + r0 * dh * 16 / h, (x + dw) << 4, (y << 4) + (r0 + bh) * dh * 16 / h, 0, 0, vw << 4,
+		        bh << 4, 0xFFFFFF, 0xFFFFFF, 1);
+	}
+}
+
 // IPU pictures (phase 15): the slot's 8 pages hold a 256x64 CT32 band; each band is sent as a DMA chain of
 // 16x16 IMAGE transfers that REF the macroblocks where libmpeg left them (as ps2sdk samples/mpeg/mpeg.c), so the
 // EE never touches a pixel, then drawn like gfx_image. The IPU wrote them by DMA: nothing to flush.

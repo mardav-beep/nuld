@@ -52,6 +52,8 @@ void gfx_image(const void *pix, int w, int h, int x, int y, int dw, int dh);
 // The same image drawn into a quadrilateral (cx[], cy[]: top-left, top-right, bottom-left, bottom-right, screen px):
 // the perspective of a case seen from the side, in vertical strips (v1.5, themes with `caja = si`, caja.c)
 void gfx_image_quad(const void *pix, int w, int h, const float *cx, const float *cy);
+// A CT16 picture with bit 15 as its alpha (rows pw px apart, vw shown), as gfx_image: a case with a window cut out
+void gfx_image_a(const void *pix, int pw, int vw, int h, int x, int y, int dw, int dh);
 // Pre-dithered backgrounds (docs/image-quality.md): Floyd-Steinberg straight to RGB555, col() gives 0..255 floats
 typedef void (*gfx_color_fn)(int x, int y, float *rgb, void *u);
 void gfx_fs_dither(unsigned short *dst, int w, int h, gfx_color_fn col, void *u); // CT16 pixels, bit 15 set
